@@ -1,0 +1,67 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+    id 'java'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    // Yarn rather than officialMojangMappings(): every Minecraft API this mod touches was verified
+    // against the Yarn 1.21.11 javadocs, and the two mapping sets use different names throughout.
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+processResources {
+    def version = project.version
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') {
+        expand version: version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+// The pose and intrinsics conversion is deliberately free of Minecraft types, so these run as
+// plain JUnit without launching the game. Run them before every capture session.
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed', 'skipped'
+        showStandardStreams = true
+    }
+}
+
+// Writes synthetic COLMAP sessions using the same rig and export classes the mod uses in game, so
+// tools/verify_poses.py can check the whole conversion chain without launching Minecraft.
+tasks.register('generateSampleSession', JavaExec) {
+    group = 'verification'
+    description = 'Writes synthetic COLMAP sessions for tools/verify_poses.py to validate.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.minesplat.tools.SyntheticSession'
+    args layout.buildDirectory.dir('sample-session').get().asFile.absolutePath
+}

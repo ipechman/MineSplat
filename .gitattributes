@@ -1,0 +1,13 @@
+# Normalise to LF in the repository; checkouts still get native endings.
+* text=auto
+
+# Must stay LF regardless of platform. A CRLF shebang makes Linux reject the script outright
+# ("bad interpreter"), which would break the CI build on a Windows-authored commit.
+gradlew text eol=lf
+*.sh text eol=lf
+
+# Windows launcher wants CRLF.
+gradlew.bat text eol=crlf
+
+*.jar binary
+*.png binary

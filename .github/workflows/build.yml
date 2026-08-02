@@ -1,0 +1,56 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build and unit test
+        working-directory: mod
+        run: ./gradlew build --stacktrace
+
+      # The unit tests pin the conversion in Java. This second stage checks it against an
+      # independent reimplementation in Python: agreement between the two is what makes the
+      # exported extrinsics trustworthy, and neither alone would catch a shared convention error.
+      - name: Generate synthetic sessions
+        working-directory: mod
+        run: ./gradlew generateSampleSession
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install verifier dependencies
+        run: pip install numpy
+
+      - name: Verify exported poses
+        run: |
+          python tools/verify_poses.py mod/build/sample-session/boundary --stats
+          python tools/verify_poses.py mod/build/sample-session/path --stats
+
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: minesplat-capture
+          path: mod/build/libs/*.jar
+          if-no-files-found: error

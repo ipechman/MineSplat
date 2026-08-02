@@ -1,0 +1,38 @@
+# Gradle / build output
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Loom / Minecraft run data
+/run/
+.fabric/
+remappedSrc/
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+/bin/
+/out/
+
+# Capture sessions, if ever run from inside the repo. Anchored with a leading slash on purpose:
+# an unanchored "minesplat/" also matches the dev/minesplat/ package directory and silently
+# excludes every source file in the project.
+/minesplat/
+/mod/minesplat/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "minesplat",
+  "version": "${version}",
+  "name": "MineSplat Capture",
+  "description": "Captures frames with exact camera poses and exports a COLMAP model for Gaussian splatting, so photogrammetry can skip structure-from-motion entirely.",
+  "authors": [
+    "ipechman"
+  ],
+  "contact": {
+    "homepage": "https://github.com/ipechman/minecraft-gaussian-splatting",
+    "sources": "https://github.com/ipechman/minecraft-gaussian-splatting",
+    "issues": "https://github.com/ipechman/minecraft-gaussian-splatting/issues"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.minesplat.MineSplatClient"
+    ]
+  },
+  "mixins": [
+    "minesplat.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
